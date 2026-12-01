@@ -155,11 +155,11 @@
           </ol>
           <div class="hero-acts">
             <button class="btn btn-yellow btn-xl" data-act="new">＋ 新しい手順書をつくる</button>
-            <label class="btn btn-black btn-xl">📂 下書きファイルを開く<input type="file" accept=".json,application/json" data-act="import" hidden></label>
+            <label class="btn btn-black btn-xl">📂 下書きファイルを開く<input type="file" data-act="import" hidden></label>
             <button class="btn btn-xl" data-act="claude">🤖 動画・写真から下書きをつくる（Claude）</button>
             ${C.aiEndpoint ? `<button class="btn btn-xl" data-act="video">🎬 動画から下書きをつくる（AI）</button>` : ""}
           </div>
-          <p class="hero-sub">動画や写真から、Claude（AI）を使って下書きを作れます。届いた下書きファイル（「〜_下書き.json」）は「下書きファイルを開く」から開けます。</p>
+          <p class="hero-sub">動画や写真から、Claude（AI）を使って下書きを作れます。届いた下書き・控えのファイル（「〜_控え.tejun」や「〜.json」）は「下書きファイルを開く」から開けます。</p>
         </div>
 
         <h2 class="list-ttl">つくりかけ・つくった手順書 <small>${list.length}件</small></h2>
@@ -188,7 +188,7 @@
           <b>保存について</b><br>
           入力した内容は、<b>この端末（スマホ・パソコン）の中</b>に自動で保存されます。別の端末で続きを入力したいときや、念のため控えを残したいときは「ファイルに保存」を押してください。そのファイルは下のボタンで読み込めます。
           <div class="note-acts">
-            <label class="btn btn-sm">📂 保存したファイルを開く<input type="file" accept=".json,application/json" data-act="import" hidden></label>
+            <label class="btn btn-sm">📂 保存したファイルを開く<input type="file" data-act="import" hidden></label>
           </div>
         </div>
       </section>`;
@@ -768,8 +768,9 @@
   // ---------- 控えファイル（バックアップ） ----------
   function backup(m) {
     if (!m) return;
-    const blob = new Blob([JSON.stringify({ app: "activemore-manual", version: 1, manual: m })], { type: "application/json" });
-    download(blob, window.ManualOutput.fileBase(m) + "_控え.json");
+    // 拡張子を「.tejun」（手順書専用）にして、ほかのアプリが勝手に開かないようにする
+    const blob = new Blob([JSON.stringify({ app: "activemore-manual", version: 1, manual: m })], { type: "application/octet-stream" });
+    download(blob, window.ManualOutput.fileBase(m) + "_控え.tejun");
     toast("控えのファイルを保存しました（ダウンロードの中にあります）", 3500);
   }
   async function importFile(file) {
@@ -786,7 +787,7 @@
       toast("ファイルを開きました");
       openManual(m.id);
     } catch (e) {
-      toast("このファイルは読み込めませんでした。このアプリで保存した「〜_控え.json」を選んでください。", 4500);
+      toast("このファイルは読み込めませんでした。このアプリで保存した「〜_控え.tejun」（または「〜.json」）を選んでください。", 4500);
     }
   }
 
